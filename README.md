@@ -1,5 +1,7 @@
 # Ask your documents
 
+**Live demo:** https://ask-your-docs-demo.streamlit.app/
+
 A small AI chatbot that answers questions about a set of documents and shows which document and passage each answer came from. If the documents don't cover a question, it says "I couldn't find that in the documents." instead of guessing.
 
 The bundled documents (an employee handbook, a rental and returns policy, and a customer FAQ) belong to **Kestrel Bike Rentals, a fictional business**.
