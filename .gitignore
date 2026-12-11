@@ -1,0 +1,8 @@
+# Secrets: never commit these
+.env
+.streamlit/secrets.toml
+
+# Local environment and caches
+.venv/
+__pycache__/
+.pytest_cache/

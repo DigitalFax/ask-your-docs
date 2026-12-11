@@ -1,0 +1,3 @@
+[browser]
+# Streamlit sends usage statistics by default; this turns that off.
+gatherUsageStats = false
