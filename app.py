@@ -49,10 +49,10 @@ def get_client(api_key: str):
 
 
 @st.cache_resource(show_spinner="Reading the documents...")
-def build_index(api_key: str):
-    """Split and embed the documents once; later visitors reuse the result."""
+def build_index(api_key: str, model: str):
+    """Split and embed the documents once per model; later visitors reuse it."""
     passages = rag.load_passages(DOCS_FOLDER)
-    return passages, gemini.embed_passages(get_client(api_key), passages)
+    return passages, gemini.embed_passages(get_client(api_key), passages, model)
 
 
 def plain(text: str) -> str:
@@ -61,25 +61,31 @@ def plain(text: str) -> str:
 
 
 def friendly_error(error: Exception) -> str:
-    # Only the error's type and status are printed to the terminal. Full error
-    # text is left out in case it ever contains the key.
+    # API errors are already logged by gemini.py. For anything else, print only
+    # the error's type: full error text could contain the key.
     if isinstance(error, errors.APIError):
-        print(f"Gemini API error: {error.code} {error.status}")
-        if error.code == 429:
-            return "The free AI service is busy or out of quota. Please wait a minute and try again."
+        if error.code in (429, 503):
+            return "The AI service is busy right now. Please try again in a minute."
         if error.code in (400, 401, 403):
             return "The AI service rejected the request. If you run this app, check your API key."
         if error.code == 404:
             return "The AI model wasn't found. If you run this app, check the model names in gemini.py."
     else:
-        print(f"Error while answering: {type(error).__name__}")
+        print(f"Error while answering: {type(error).__name__}", flush=True)
     return "Something went wrong while contacting the AI service. Please try again."
 
 
 def answer_question(api_key: str, question: str) -> dict:
-    passages, vectors = build_index(api_key)
     client = get_client(api_key)
-    matches = rag.top_matches(gemini.embed_question(client, question), vectors)
+
+    def search(model: str):
+        # Documents and question are embedded by the same model.
+        passages, vectors = build_index(api_key, model)
+        return passages, rag.top_matches(gemini.embed_question(client, question, model), vectors)
+
+    passages, matches = gemini.with_fallback(
+        gemini.EMBEDDING_MODEL, gemini.FALLBACK_EMBEDDING_MODEL, search
+    )
     found = [passages[i] for i, _ in matches]
     return {"question": question, "answer": gemini.answer(client, question, found), "passages": found}
 
