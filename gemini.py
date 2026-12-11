@@ -10,11 +10,11 @@ from google.genai import errors, types
 
 from rag import Passage
 
-ANSWER_MODEL = "gemini-flash-latest"
+ANSWER_MODEL = "gemini-3.5-flash-lite"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_SIZE = 768
 # Used only if the model above still answers "503 unavailable" after retries.
-FALLBACK_ANSWER_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_ANSWER_MODEL = "gemini-flash-latest"
 FALLBACK_EMBEDDING_MODEL = "gemini-embedding-001"
 
 RETRY_CODES = {429, 503}  # "too many requests" and "temporarily unavailable"
